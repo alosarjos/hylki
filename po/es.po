@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hylki\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/hylki/issues\n"
-"PO-Revision-Date: 2026-12-07 18:00+0100\n"
+"PO-Revision-Date: 2026-12-08 23:52+0100\n"
 "Last-Translator: Miguel Ángel Nieto <correo@miguelangelnieto.net>\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -2364,7 +2364,7 @@ msgid "Your own key"
 msgstr "Su propia clave"
 
 msgid "{uid} ({id}, Sequoia)"
-msgstr ""
+msgstr "{uid} ({id}, Sequoia)"
 
 msgid "No key was found in that file."
 msgstr "No se encontró ninguna clave en ese archivo."
@@ -2412,9 +2412,10 @@ msgstr "Firmado con la clave {id}."
 msgid "Import the sender’s public key to verify it."
 msgstr "Importa la clave pública del remitente para verificarla."
 
-#, fuzzy
 msgid "No key of yours in Sequoia’s key store opened the message."
-msgstr "La clave del remitente se tomó del mensaje."
+msgstr ""
+"Ninguna de sus claves del almacén de claves de Sequoia pudo abrir el "
+"mensaje."
 
 msgid "no OpenPGP key for {addr}"
 msgstr "no hay ninguna clave OpenPGP para {addr}"
@@ -2422,37 +2423,38 @@ msgstr "no hay ninguna clave OpenPGP para {addr}"
 msgid "Key {id} cannot encrypt."
 msgstr "La clave {id} no puede cifrar."
 
-#, fuzzy
 msgid "There is no home directory."
-msgstr "No hay ninguna carpeta en la que instalarlo."
+msgstr "No hay ninguna carpeta personal."
 
 msgid "Sequoia’s key store has no signing key for this key."
 msgstr ""
+"El almacén de claves de Sequoia no tiene ninguna clave de firma para esta "
+"clave."
 
 msgid ""
 "Enter the password of your OpenPGP key in Sequoia’s key store:\n"
 "{uid}\n"
 "{fingerprint}"
 msgstr ""
+"Introduzca la contraseña de su clave OpenPGP del almacén de claves de "
+"Sequoia:\n"
+"{uid}\n"
+"{fingerprint}"
 
 msgid "Wrong password. Try again."
-msgstr ""
+msgstr "Contraseña incorrecta. Vuelva a intentarlo."
 
-#, fuzzy
 msgid "The key could not be unlocked: the password was wrong."
-msgstr "No se pudo leer el archivo: {error}"
+msgstr "No se pudo desbloquear la clave: la contraseña era incorrecta."
 
-#, fuzzy
 msgid "Password:"
-msgstr "Contraseña"
+msgstr "Contraseña:"
 
-#, fuzzy
 msgid "Cancelled."
-msgstr "Cancelado"
+msgstr "Cancelado."
 
-#, fuzzy
 msgid "gpg-agent did not answer."
-msgstr "{name} no respondió: {error}"
+msgstr "gpg-agent no respondió."
 
 msgid "That key is not in your keyring."
 msgstr "Esa clave no está en su llavero."
@@ -5273,9 +5275,8 @@ msgstr ""
 "en Ajustes → OpenPGP. «Enviar de todos modos» no vuelve a preguntar por "
 "estas claves."
 
-#, fuzzy
 msgid "OpenPGP Key"
-msgstr "Claves OpenPGP"
+msgstr "Clave OpenPGP"
 
 msgid "Send later"
 msgstr "Enviar más tarde"
@@ -6910,14 +6911,13 @@ msgid "Status bar ({n})"
 msgstr "Barra de estado ({n})"
 
 msgid "Paste the fingerprint they gave you"
-msgstr ""
+msgstr "Pegue la huella que le proporcionó su propietario"
 
-#, fuzzy
 msgid "The fingerprints match."
-msgstr "El archivo está vacío."
+msgstr "Las huellas coinciden."
 
 msgid "The fingerprints do not match. Do not trust this key."
-msgstr ""
+msgstr "Las huellas no coinciden. No confíe en esta clave."
 
 msgid "Ask Again"
 msgstr "Volver a preguntar"
@@ -6944,7 +6944,7 @@ msgid "signs only: no encryption subkey"
 msgstr "solo firma: sin subclave de cifrado"
 
 msgid "in Sequoia’s key store"
-msgstr ""
+msgstr "en el almacén de claves de Sequoia"
 
 msgid "{n} more address"
 msgid_plural "{n} more addresses"
@@ -7100,14 +7100,14 @@ msgstr "Exportar clave pública"
 msgid "Delete Your Key?"
 msgstr "¿Eliminar su clave?"
 
-#, fuzzy
 msgid ""
 "{uid} will be removed from Sequoia’s key store, secret half included, so sq "
 "loses it too. Mail encrypted to it can never be read again, unless you have "
 "a backup of the key."
 msgstr ""
-"Se eliminará {uid}, incluida la parte privada. El correo cifrado para esta "
-"clave no podrá volver a leerse, salvo que disponga de una copia de seguridad."
+"Se eliminará {uid} del almacén de claves de Sequoia, incluida la parte "
+"privada, por lo que sq también la perderá. El correo cifrado para esta clave "
+"no podrá volver a leerse, salvo que disponga de una copia de seguridad."
 
 msgid ""
 "{uid} will be removed, secret half included. Mail encrypted to it can never "
@@ -9189,9 +9189,8 @@ msgstr "Automático utiliza la clave cuya dirección coincida."
 msgid "Sign messages by default"
 msgstr "Firmar mensajes de forma predeterminada"
 
-#, fuzzy
 msgid "Encrypt when every recipient has a key"
-msgstr "Cifrar con OpenPGP usando la clave de cada destinatario"
+msgstr "Cifrar cuando todos los destinatarios tengan clave"
 
 msgid "Hide the subject of encrypted mail"
 msgstr "Ocultar el asunto del correo cifrado"
