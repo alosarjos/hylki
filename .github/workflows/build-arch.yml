@@ -1,0 +1,114 @@
+name: Build Arch package
+
+# Builds the Arch package (PKGBUILD at the repo root) when upstream hyprlab/hylki
+# publishes a new stable (non-beta) release, and attaches the built .pkg.tar.zst
+# to a release in this fork so it is downloadable.
+# Scheduled runs only fire from the default branch (arch-pkg).
+on:
+  schedule:
+    # Every 2 hours; cron is UTC. The offset minute avoids the top-of-hour rush.
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build, e.g. v2.1.2; empty = auto-detect'
+        required: false
+
+permissions:
+  contents: write  # create the fork release and upload the package asset
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve target tag
+        id: resolve
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${TAG_INPUT:-}"
+          if [ -z "$tag" ]; then
+            # gh lists releases newest-first. Take the newest that is not a
+            # prerelease AND whose tag name contains no "beta" (case-insensitive):
+            # upstream marks betas (e.g. v2.2.0-beta.3) as prereleases, but filter
+            # on the tag name too so neither kind can slip through.
+            stable_tags=$(gh api repos/hyprlab/hylki/releases --paginate \
+              --jq '.[] | select(.prerelease == false) | .tag_name')
+            tag=$(printf '%s\n' "$stable_tags" | grep -vi beta | head -n1)
+          fi
+          if [ -z "$tag" ]; then
+            echo "No upstream stable (non-beta) release found; nothing to build."
+            exit 0
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "found=$tag" >> "$GITHUB_OUTPUT"
+          echo "Target tag: $tag"
+
+      - name: Skip if already built
+        id: skip
+        if: steps.resolve.outputs.found != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The fork release for this tag already exists -> built previously.
+          if gh release view "$TAG" --repo alosarjos/hylki >/dev/null 2>&1; then
+            echo "Release $TAG already exists in the fork; already built, skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pin PKGBUILD to the tag
+        if: steps.resolve.outputs.found != '' && steps.skip.outputs.skip != 'true'
+        run: |
+          # Replace the makepkg git source fragment branch=main with the exact tag,
+          # then fail loudly if the substitution did not happen.
+          sed -i "s|#branch=main\")|#tag=$TAG\")|" PKGBUILD
+          grep -q "#tag=$TAG\")" PKGBUILD || { echo "PKGBUILD tag substitution failed" >&2; exit 1; }
+
+      - name: Build package in Arch container
+        if: steps.resolve.outputs.found != '' && steps.skip.outputs.skip != 'true'
+        run: |
+          # Mirror build/build-podman.sh: build as a non-root "builder" user in an
+          # archlinux:latest container. --nocheck skips cargo test (the runner has
+          # limited RAM; the PKGBUILD already uses a lighter cargo profile).
+          docker run --rm \
+            -v "$PWD:/work" \
+            docker.io/archlinux/archlinux:latest \
+            bash -euo pipefail -c '
+              pacman -Syu --noconfirm --needed base-devel git sudo
+              useradd -m builder
+              echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+              install -d -o builder /build
+              cp /work/PKGBUILD /build/
+              cp /work/*.patch /build/ 2>/dev/null || true
+              chown builder /build/*
+              cd /build
+              sudo -u builder makepkg -s --noconfirm --nocheck --cleanbuild
+              pkg=$(ls hylki-*.pkg.tar.zst | grep -v debug | head -n1)
+              # Runner user is uid 1000: make the package readable/uploadable
+              # after the container (running as root) wrote it.
+              chown 1000:1000 "$pkg"
+              cp "$pkg" /work/
+              chown 1000:1000 "/work/$pkg"
+            '
+
+      - name: Create fork release and upload package
+        if: steps.resolve.outputs.found != '' && steps.skip.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Title: the upstream release name for this tag, or the tag itself.
+          TITLE=$(gh api "repos/hyprlab/hylki/releases/tags/$TAG" --jq .name 2>/dev/null || echo "$TAG")
+          # The tag does not exist as a git ref in the fork, so target the
+          # checked-out commit (arch-pkg HEAD) explicitly.
+          gh release create "$TAG" --repo alosarjos/hylki --target "$GITHUB_SHA" --title "$TITLE"
+          gh release upload "$TAG" hylki-*.pkg.tar.zst --repo alosarjos/hylki --clobber
+
+      - name: Show built package
+        if: steps.resolve.outputs.found != '' && steps.skip.outputs.skip != 'true'
+        run: |
+          ls -l "$PWD"/hylki-*.pkg.tar.zst
